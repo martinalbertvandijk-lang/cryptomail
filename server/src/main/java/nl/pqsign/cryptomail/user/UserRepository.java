@@ -66,6 +66,14 @@ public class UserRepository {
         jdbc.update("UPDATE users SET status = ?, updated_at = now() WHERE id = ?", status, id);
     }
 
+    public void setAdmin(UUID id, boolean admin) {
+        jdbc.update("UPDATE users SET is_admin = ?, updated_at = now() WHERE id = ?", admin, id);
+    }
+
+    public java.util.List<UserRecord> findAll() {
+        return jdbc.query("SELECT * FROM users ORDER BY created_at", this::map);
+    }
+
     private UserRecord map(java.sql.ResultSet rs, int rowNum) throws java.sql.SQLException {
         return new UserRecord(
             rs.getObject("id", UUID.class),
@@ -74,6 +82,7 @@ public class UserRepository {
             rs.getString("password_hash"),
             rs.getBoolean("email_verified"),
             rs.getBoolean("totp_enabled"),
-            rs.getString("status"));
+            rs.getString("status"),
+            rs.getBoolean("is_admin"));
     }
 }

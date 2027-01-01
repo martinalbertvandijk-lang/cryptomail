@@ -59,7 +59,12 @@ docs/DECISIONS.md first; resume at the first phase not marked done.
   - Tests: 32/32 server tests PASS — incl. full access flow with recipient-tab hybrid unwrap recovering
     B, anti-enumeration response equality, relay attachment bytes, revoke/expiry B deletion,
     sign/verify, well-known keys, fail-closed HTTP PQ stub.
-- [ ] Phase 6 — Statistics pages and admin area, abuse reports
+- [x] Phase 6 — Statistics pages and admin area, abuse reports — **done**
+  - Built: /usage statistics page (consumption vs DB plan limits, progress elements, self-hosted
+    inline-SVG daily chart, no CDN), /admin area (overview counters, user suspend/unsuspend,
+    plan assignment overrides, abuse reports) guarded by admin role + mandatory TOTP passed,
+    ADMIN_EMAIL bootstrap placeholder, public abuse-report endpoint (reporter HMAC only).
+  - Tests: 36/36 server tests PASS (StatsAdminTest x4 + all previous).
 - [ ] Phase 7 — Hardening: rate limits in PostgreSQL, enumeration tests, log-scrubbing test, CSP review, threat-model document
 - [ ] Phase 8 — Google Cloud deployment files + runbook (no real cloud calls)
 - [ ] Phase 9 — Final review vs section 2 invariants, full suite, README/docs/PROGRESS update, placeholder list

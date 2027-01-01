@@ -13,9 +13,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class TotpAwareAuthenticationSuccessHandler implements AuthenticationSuccessHandler {
 
-    static final String CHALLENGE_USER = "totpChallengeUser";
-    static final String CHALLENGE_EXPIRY = "totpChallengeExpiry";
-    static final String TOTP_PASSED = "totpPassed";
+    public static final String CHALLENGE_USER = "totpChallengeUser";
+    public static final String CHALLENGE_EXPIRY = "totpChallengeExpiry";
+    public static final String TOTP_PASSED = "totpPassed";
 
     private final UserRepository users;
 

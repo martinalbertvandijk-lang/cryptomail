@@ -45,7 +45,7 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/login", "/register", "/verify-email", "/reset-password", "/reset-password/**",
-                    "/api/access-requests/**", "/access/**",
+                    "/api/access-requests/**", "/api/abuse-reports", "/access/**",
                     "/css/**", "/js/**", "/images/**", "/actuator/health/**", "/.well-known/**").permitAll()
                 .requestMatchers("/actuator/**").hasRole("ADMIN")
                 .anyRequest().authenticated()

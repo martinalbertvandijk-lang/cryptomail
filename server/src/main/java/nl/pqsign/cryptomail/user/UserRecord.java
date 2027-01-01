@@ -10,7 +10,8 @@ public record UserRecord(
     String passwordHash,
     boolean emailVerified,
     boolean totpEnabled,
-    String status
+    String status,
+    boolean isAdmin
 ) {
     public boolean active() {
         return "ACTIVE".equals(status);

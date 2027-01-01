@@ -21,7 +21,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
             .orElseThrow(() -> new UsernameNotFoundException("unknown account"));
         return User.withUsername(user.email())
             .password(user.passwordHash() != null ? user.passwordHash() : "!social-only-no-password!")
-            .roles("USER")
+            .roles(user.isAdmin() ? new String[]{"USER", "ADMIN"} : new String[]{"USER"})
             .disabled(!user.emailVerified())   // email verification required (brief section 7)
             .accountLocked(!user.active())     // admin suspend
             .build();

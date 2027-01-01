@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><title>Cryptomail — usage</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body><main>
+  <h1 th:text="#{dashboard.title}">Your Cryptomail dashboard</h1>
+  <h2>Usage this month (<span th:text="${plan.planCode}"></span>)</h2>
+  <p>Messages: <span th:text="${usage.messages}"></span> /
+     <span th:text="${plan.messagesPerMonth == null ? 'custom' : plan.messagesPerMonth}"></span></p>
+  <progress th:if="${plan.messagesPerMonth != null}" th:value="${usage.messages}" th:max="${plan.messagesPerMonth}"></progress>
+  <p>Attachments: <span th:text="${usage.attachmentBytes}"></span> bytes /
+     <span th:text="${plan.maxAttachmentBytes}"></span></p>
+  <progress th:value="${usage.attachmentBytes}" th:max="${plan.maxAttachmentBytes}"></progress>
+  <p>Key releases: <span th:text="${usage.releases}"></span></p>
+  <p>SMTP failures: <span th:text="${usage.smtpFailures}"></span></p>
+  <p>Expired messages: <span th:text="${expired}"></span> — Revoked: <span th:text="${revoked}"></span></p>
+
+  <h2>Daily activity (last 30 days)</h2>
+  <svg th:if="${!daily.isEmpty()}" width="600" height="100" role="img" aria-label="Daily messages chart">
+    <polyline th:attr="points=${chartPoints}" fill="none" stroke="currentColor"></polyline>
+  </svg>
+  <p th:if="${daily.isEmpty()}">No daily stats yet.</p>
+</main></body>
+</html>

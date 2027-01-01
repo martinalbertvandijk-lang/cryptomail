@@ -18,14 +18,32 @@ public class AccessApiController {
     public record AccessRequestBody(UUID messageId, String email, String clientPublicKey, String matchCode) {}
 
     private final AccessRequestService service;
+    private final RateLimitService rateLimits;
+    private final HmacService hmac;
+    private final jakarta.servlet.http.HttpServletRequest httpRequest;
 
-    public AccessApiController(AccessRequestService service) {
+    @Value("${app.rate-limit.access-requests-per-minute:30}")
+    int accessLimit;
+
+    public AccessApiController(AccessRequestService service, RateLimitService rateLimits, HmacService hmac,
+            jakarta.servlet.http.HttpServletRequest httpRequest) {
         this.service = service;
+        this.rateLimits = rateLimits;
+        this.hmac = hmac;
+        this.httpRequest = httpRequest;
     }
 
     @PostMapping
     public AccessRequestService.AccessResponse request(@RequestBody AccessRequestBody body,
             java.util.Locale locale) {
+        // Rate limits per IP, per message and per address-HMAC (brief section 5 step 7).
+        String ip = httpRequest.getRemoteAddr();
+        boolean allowed = rateLimits.tryAcquire("ip:" + ip + ":access", accessLimit, ChronoUnit.MINUTES).allowed()
+            & rateLimits.tryAcquire("message:" + body.messageId() + ":access", accessLimit, ChronoUnit.MINUTES).allowed()
+            & rateLimits.tryAcquire("rhmac:" + hmac.emailHmac(body.email()) + ":access", accessLimit, ChronoUnit.MINUTES).allowed();
+        if (!allowed) {
+            throw new RateLimitExceededException();
+        }
         // Identical response whether the message exists for this address or not (invariant 9).
         return service.requestAccess(body.messageId(), body.email(), body.clientPublicKey(),
             body.matchCode(), locale);
