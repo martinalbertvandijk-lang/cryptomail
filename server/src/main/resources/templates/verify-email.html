@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><title>Cryptomail — verify email</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body><main>
+  <h1 th:text="#{auth.verifyEmail}">Verify your email</h1>
+  <p th:text="#{mail.ignoreNotice}"></p>
+  <!-- GET does not consume the token; only this POST does (mail-scanner safe). -->
+  <form th:action="@{/verify-email}" method="post">
+    <input type="hidden" name="token" th:value="${token}">
+    <button type="submit" th:text="#{auth.verifyEmail}">Verify your email</button>
+  </form>
+</main></body>
+</html>

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><title>Cryptomail — set up two-factor</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body><main>
+  <h1 th:text="#{totp.enable}">Enable two-factor authentication</h1>
+  <p>Secret: <code th:text="${setup.secret}"></code></p>
+  <p>otpauth:// <code th:text="${setup.otpAuthUrl}"></code></p>
+  <p th:text="#{totp.recoveryCodes}">Save these recovery codes once:</p>
+  <ul><li th:each="code : ${setup.recoveryCodes}"><code th:text="${code}"></code></li></ul>
+  <form th:action="@{/totp/enable/confirm}" method="post">
+    <label for="code" th:text="#{auth.totp}">Two-factor code</label>
+    <input id="code" name="code" inputmode="numeric" required>
+    <button type="submit" th:text="#{common.save}">Save</button>
+  </form>
+</main></body>
+</html>

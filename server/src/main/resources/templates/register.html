@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><title>Cryptomail — register</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body><main>
+  <h1 th:text="#{auth.register}">Create account</h1>
+  <p class="notice" th:if="${param.sent}" th:text="#{auth.sent}"></p>
+  <p class="error" th:if="${error}" th:text="#{${error}}"></p>
+  <form th:action="@{/register}" method="post" th:if="${param.sent == null}">
+    <label for="email" th:text="#{auth.email}">Email</label>
+    <input id="email" type="email" name="email" required autocomplete="email">
+    <label for="displayName">Name</label>
+    <input id="displayName" type="text" name="displayName" autocomplete="name">
+    <label for="password" th:text="#{auth.password}">Password</label>
+    <input id="password" type="password" name="password" required minlength="12" autocomplete="new-password">
+    <button type="submit" th:text="#{auth.register}">Create account</button>
+  </form>
+  <p><a th:href="@{/login}" th:text="#{auth.login}"></a></p>
+</main></body>
+</html>

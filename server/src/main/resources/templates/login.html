@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><title>Cryptomail</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body><main>
+  <h1 th:text="#{app.name}">Cryptomail</h1>
+  <h2 th:text="#{auth.login}">Log in</h2>
+  <p class="error" th:if="${param.error}" th:text="#{error.invalidCredentials}"></p>
+  <p class="notice" th:if="${param.verified}" th:text="#{auth.verified}"></p>
+  <p class="notice" th:if="${param.reset}" th:text="#{auth.resetDone}"></p>
+  <p class="notice" th:if="${param.logout}" th:text="#{auth.loggedOut}"></p>
+  <form th:action="@{/login}" method="post">
+    <label for="username" th:text="#{auth.email}">Email</label>
+    <input id="username" type="email" name="username" required autocomplete="username">
+    <label for="password" th:text="#{auth.password}">Password</label>
+    <input id="password" type="password" name="password" required autocomplete="current-password">
+    <button type="submit" th:text="#{auth.login}">Log in</button>
+  </form>
+  <p>
+    <a th:href="@{/register}" th:text="#{auth.register}"></a> |
+    <a th:href="@{/reset-password}" th:text="#{auth.resetPassword}"></a>
+  </p>
+  <p th:if="${oauthEnabled}">
+    <a th:href="@{/oauth2/authorization/google}">Google</a> |
+    <a th:href="@{/oauth2/authorization/facebook}">Facebook</a>
+  </p>
+</main></body>
+</html>

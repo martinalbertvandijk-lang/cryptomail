@@ -48,8 +48,30 @@ app:
     # Outbound sender relay: 587 (STARTTLS) or 465 (implicit TLS) only.
     min-port: 587
     max-port: 465
+    # Test/dev only (decision D14). Never enable in production.
+    allow-plaintext-dev: ${SMTP_ALLOW_PLAINTEXT_DEV:false}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:}
+  mail:
+    from: ${MAIL_FROM:noreply@cryptomail.pqsign.nl}
+  rate-limit:
+    access-requests-per-minute: ${RATE_LIMIT_ACCESS_PER_MINUTE:30}
+    register-per-hour: ${RATE_LIMIT_REGISTER_PER_HOUR:20}
+    abuse-reports-per-hour: ${RATE_LIMIT_ABUSE_PER_HOUR:10}
+  admin:
+    # Single admin account bootstrap (email must belong to an existing verified user).
+    email: ${ADMIN_EMAIL:}
+  cleanup:
+    interval-ms: ${CLEANUP_INTERVAL_MS:3600000}
+  oauth:
+    # Enable only when real Google/Facebook credentials are supplied (phase 1 placeholder).
+    enabled: ${OAUTH_ENABLED:false}
+    google:
+      client-id: ${GOOGLE_CLIENT_ID:}
+      client-secret: ${GOOGLE_CLIENT_SECRET:}
+    facebook:
+      client-id: ${FACEBOOK_CLIENT_ID:}
+      client-secret: ${FACEBOOK_CLIENT_SECRET:}
 
 management:
   endpoints:

@@ -55,3 +55,30 @@ Every ambiguity resolved during the build is recorded here: decision, alternativ
 ## D10 — Node test invocation (phase 0)
 - **Decision:** `node --test` (auto-discovery) instead of `node --test test/`.
 - **Reason:** Node 22.24 treats a directory argument as a module entry point; auto-discovery works.
+
+## D11 — CSRF scope (phase 1)
+- **Decision:** CSRF stays enabled for browser forms; `/api/**` is exempt because recipient endpoints
+  are called from a local `message.html` (origin `null`) where no CSRF token can exist. Those endpoints
+  are protected by unguessable 256-bit tokens instead.
+- **Reason:** Brief section 5 requires decryption from a local file.
+
+## D12 — Password policy (phase 1)
+- **Decision:** minimum 12 characters, enforced server-side.
+- **Reason:** Simple baseline; configurable later if needed.
+
+## D13 — Test container lifecycle (phase 1)
+- **Decision:** PostgreSQL Testcontainer and GreenMail are started in a static block and live for the
+  whole test JVM (no extension start/stop per class).
+- **Reason:** Spring's test context cache keeps JDBC URLs of previously created contexts; stopping the
+  container between classes broke those contexts.
+
+## D14 — SMTP plaintext escape hatch for tests only (phase 2)
+- **Decision:** `app.smtp.allow-plaintext-dev` (default false) allows port 25 / no TLS **only** when
+  explicitly enabled; tests enable it against GreenMail. Production validation always requires
+  587 STARTTLS or 465 implicit TLS with certificate validation (brief section 3).
+- **Reason:** GreenMail/Mailpit do not present a publicly trusted certificate; production stays strict.
+
+## D15 — Small JSON arrays without Jackson (phase 1)
+- **Decision:** recovery-code hash lists use a hand-rolled JSON array (hex values only) instead of adding
+  a Jackson dependency; Spring Boot 4 ships Jackson 3 (`tools.jackson`), not `com.fasterxml`.
+- **Reason:** Avoids a second Jackson generation for a trivial structure; parser tolerates jsonb spacing.

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><title>Cryptomail — dashboard</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body><main>
+  <h1 th:text="#{dashboard.title}">Your Cryptomail dashboard</h1>
+  <p th:text="${displayName}"></p>
+  <p class="notice" th:if="${param.totp == 'enabled'}" th:text="#{totp.enabled}"></p>
+  <p class="error" th:if="${param.totp == 'error'}" th:text="#{error.generic}"></p>
+  <nav>
+    <!-- Compose / messages / usage pages arrive in phases 2, 4 and 6. -->
+    <form th:action="@{/logout}" method="post">
+      <button type="submit" th:text="#{auth.logout}">Log out</button>
+    </form>
+  </nav>
+  <h2 th:text="#{totp.title}">Two-factor authentication</h2>
+  <p th:if="${totpEnabled}" th:text="#{totp.enabled}"></p>
+  <form th:if="${!totpEnabled}" th:action="@{/totp/enable}" method="post">
+    <button type="submit" th:text="#{totp.enable}">Enable two-factor authentication</button>
+  </form>
+</main></body>
+</html>

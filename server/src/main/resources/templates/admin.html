@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><title>Cryptomail — admin</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body><main>
+  <h1>Cryptomail — admin</h1>
+  <nav>
+    <a th:href="@{/admin}">Overview</a>
+    <a th:href="@{/admin/users}">Users</a>
+    <a th:href="@{/admin/plans}">Plans</a>
+    <a th:href="@{/admin/reports}">Abuse reports</a>
+  </nav>
+
+  <section th:if="${section == 'index'}">
+    <p>Users: <span th:text="${userCount}"></span></p>
+    <p>Messages: <span th:text="${messageCount}"></span></p>
+    <p>Open abuse reports: <span th:text="${openReports}"></span></p>
+    <p>Rate-limit hits: <span th:text="${rateLimitHits}"></span></p>
+  </section>
+
+  <section th:if="${section == 'users'}">
+    <h2>Users (metadata only)</h2>
+    <table>
+      <tr th:each="u : ${users}">
+        <td th:text="${u.email}"></td>
+        <td th:text="${u.status}"></td>
+        <td th:text="${u.isAdmin} ? 'admin' : ''"></td>
+        <td>
+          <form th:if="${u.status == 'ACTIVE'}" th:action="@{/admin/users/{id}/suspend(id=${u.id})}" method="post">
+            <button type="submit">Suspend</button>
+          </form>
+          <form th:if="${u.status == 'SUSPENDED'}" th:action="@{/admin/users/{id}/unsuspend(id=${u.id})}" method="post">
+            <button type="submit">Unsuspend</button>
+          </form>
+        </td>
+      </tr>
+    </table>
+  </section>
+
+  <section th:if="${section == 'plans'}">
+    <h2>Plans</h2>
+    <p th:each="p : ${plans}" th:text="${p}"></p>
+    <form th:action="@{/admin/plans/assign}" method="post">
+      <label for="userId">User ID</label><input id="userId" name="userId" required>
+      <label for="planCode">Plan code</label><input id="planCode" name="planCode" required>
+      <button type="submit">Assign plan (override)</button>
+    </form>
+  </section>
+
+  <section th:if="${section == 'reports'}">
+    <h2>Abuse reports</h2>
+    <p th:each="r : ${reports}"><span th:text="${r.reason}"></span> — <span th:text="${r.status}"></span></p>
+  </section>
+</main></body>
+</html>
