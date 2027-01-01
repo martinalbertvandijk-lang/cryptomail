@@ -65,7 +65,13 @@ docs/DECISIONS.md first; resume at the first phase not marked done.
     plan assignment overrides, abuse reports) guarded by admin role + mandatory TOTP passed,
     ADMIN_EMAIL bootstrap placeholder, public abuse-report endpoint (reporter HMAC only).
   - Tests: 36/36 server tests PASS (StatsAdminTest x4 + all previous).
-- [ ] Phase 7 — Hardening: rate limits in PostgreSQL, enumeration tests, log-scrubbing test, CSP review, threat-model document
+- [x] Phase 7 — Hardening: rate limits in PostgreSQL, enumeration tests, log-scrubbing test, CSP review, threat-model document — **done**
+  - Built: RateLimitService (fixed-window counters in PostgreSQL, per IP/message/address-HMAC for
+    access requests; per IP/email for registration), full THREAT_MODEL.md mapping every invariant
+    to mitigations and residual risks.
+  - Tests: 40/40 server tests PASS — incl. rate-limit enforcement + DB counters, identical
+    enumeration responses for unknown messages, log-scrubbing test (no passwords/plaintext emails
+    in application logs), no-third-party-resources template scan.
 - [ ] Phase 8 — Google Cloud deployment files + runbook (no real cloud calls)
 - [ ] Phase 9 — Final review vs section 2 invariants, full suite, README/docs/PROGRESS update, placeholder list
 

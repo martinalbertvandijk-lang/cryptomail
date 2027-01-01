@@ -22,7 +22,7 @@ public class RateLimitService {
 
     @Transactional
     public Result tryAcquire(String bucket, int limit, ChronoUnit window) {
-        Instant windowStart = Instant.now().truncatedTo(window);
+        java.sql.Timestamp windowStart = java.sql.Timestamp.from(Instant.now().truncatedTo(window));
         jdbc.update("INSERT INTO rate_limit_counters (bucket, window_start, counter) VALUES (?,?,1) "
                 + "ON CONFLICT (bucket, window_start) DO UPDATE SET counter = rate_limit_counters.counter + 1",
             bucket, windowStart);

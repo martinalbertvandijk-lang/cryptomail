@@ -21,13 +21,24 @@ public class AuthPageController {
     private final PasswordService passwords;
     private final EmailTokenService emailTokens;
     private final SystemMailService mail;
+    private final HmacService hmac;
+    private final nl.pqsign.cryptomail.ratelimit.RateLimitService rateLimits;
+    private final jakarta.servlet.http.HttpServletRequest httpRequest;
+
+    @org.springframework.beans.factory.annotation.Value("${app.rate-limit.register-per-hour:20}")
+    int registerLimit;
 
     public AuthPageController(UserRepository users, PasswordService passwords,
-            EmailTokenService emailTokens, SystemMailService mail) {
+            EmailTokenService emailTokens, SystemMailService mail, HmacService hmac,
+            nl.pqsign.cryptomail.ratelimit.RateLimitService rateLimits,
+            jakarta.servlet.http.HttpServletRequest httpRequest) {
         this.users = users;
         this.passwords = passwords;
         this.emailTokens = emailTokens;
         this.mail = mail;
+        this.hmac = hmac;
+        this.rateLimits = rateLimits;
+        this.httpRequest = httpRequest;
     }
 
     @GetMapping("/login")
@@ -49,6 +60,15 @@ public class AuthPageController {
         if (!isPlausibleEmail(normalized)) {
             model.addAttribute("error", "error.invalidEmail");
             return "register";
+        }
+        // Abuse protection for open registration (brief section 7): per-IP and per-email limits.
+        String ip = httpRequest.getRemoteAddr();
+        boolean allowed = rateLimits.tryAcquire("ip:" + ip + ":register", registerLimit,
+                java.time.temporal.ChronoUnit.HOURS).allowed()
+            & rateLimits.tryAcquire("email:" + hmac.emailHmac(normalized) + ":register", registerLimit,
+                java.time.temporal.ChronoUnit.HOURS).allowed();
+        if (!allowed) {
+            throw new nl.pqsign.cryptomail.ratelimit.RateLimitExceededException();
         }
         // Identical outcome whether or not the account exists (no enumeration).
         if (!users.existsByEmail(normalized)) {
