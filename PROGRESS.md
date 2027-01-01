@@ -34,7 +34,16 @@ docs/DECISIONS.md first; resume at the first phase not marked done.
     SmtpProfileService (AES-GCM encrypted passwords, never returned; strict 587/465 TLS validation;
     test mail with safe error messages; V3 migration relaxes DB port checks for the dev-only hatch).
   - Tests: 24/24 server tests PASS (PlanLimitsTest x4, SmtpProfileTest x4, all previous).
-- [ ] Phase 3 — Client crypto module + message.html assembly + round-trip tests (code C, attachments, tamper, wrong recipient)
+- [x] Phase 3 — Client crypto module + message.html assembly + round-trip tests (code C, attachments, tamper, wrong recipient) — **done**
+  - Built: WebCrypto modules (util/crypto/envelope) implementing envelope format v1 exactly:
+    A/B random 256-bit, optional code C (5 EFF words, PBKDF2-SHA256 >=600k iterations),
+    K = HKDF(A||B||C', salt=messageId, info="cryptomail/v1"||0x00||R), AES-256-GCM per item
+    with unique nonces and AAD binding version/algorithms/messageId/recipient; unknown versions refused.
+  - Vendored EFF large wordlist (7776 words) with SHA-256 in client/VENDOR.md.
+  - Assembly inlines all JS modules + 5 i18n dictionaries into dist/message.html reproducibly (SHA-256 printed).
+  - Tests: client 17/17 PASS (round-trip, code C, attachments, tamper, wrong recipient, wrong B,
+    wrong/missing code C, unknown version, normalization, i18n, reproducible assembly).
+  - Decrypt UI wiring into the access flow continues in phases 4/5.
 - [ ] Phase 4 — Server message API, relay via sender SMTP, recipient access flow (number matching, polling), revoke/expiry jobs
 - [ ] Phase 5 — PQ integration: PqKeyService (local + http stub), hybrid KEM wrapping, ML-DSA signatures, well-known keys, crypto-agility
 - [ ] Phase 6 — Statistics pages and admin area, abuse reports
