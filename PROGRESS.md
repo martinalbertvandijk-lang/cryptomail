@@ -72,8 +72,31 @@ docs/DECISIONS.md first; resume at the first phase not marked done.
   - Tests: 40/40 server tests PASS — incl. rate-limit enforcement + DB counters, identical
     enumeration responses for unknown messages, log-scrubbing test (no passwords/plaintext emails
     in application logs), no-third-party-resources template scan.
-- [ ] Phase 8 — Google Cloud deployment files + runbook (no real cloud calls)
-- [ ] Phase 9 — Final review vs section 2 invariants, full suite, README/docs/PROGRESS update, placeholder list
+- [x] Phase 8 — Google Cloud deployment files + runbook (no real cloud calls) — **done**
+  - Built: deploy/main.tf template (Cloud Run, Cloud SQL private IP, VPC connector, Cloud NAT,
+    Secret Manager, KMS envelope key, Cloud Scheduler) + full docs/RUNBOOK.md with go-live steps.
+    No commands were run against a real cloud account.
+- [x] Phase 9 — Final review vs section 2 invariants, full suite, README/docs/PROGRESS update, placeholder list — **done**
+  - docs/INVARIANT_REVIEW.md maps all 11 invariants to tests or documented checks.
+  - Full suite green: server 40/40, client 17/17.
+
+## Remaining gaps vs section 15 (honest status — NOT fully done)
+The definition of done is **not fully met**. Open items:
+- No real-browser end-to-end run: client crypto is tested in Node (WebCrypto), server flows via
+  MockMvc + GreenMail + Testcontainers. A browser E2E (register → compose → receive → decrypt) remains.
+- HttpPqKeyService is a documented fail-closed stub; with PQ_IMPLEMENTATION=http, sending/releasing
+  fail closed until the external PQ API spec arrives. LocalPqKeyService (JDK native) is fully working.
+- Client-side PQ signature verification in message.html is not wired yet: noble-post-quantum and
+  noble-curves are not vendored (VENDOR.md TODOs); the decrypt UI is still a template placeholder and
+  the sender compose UI is not built (REST APIs exist and are tested).
+- Payments not implemented (PaymentProvider interface + manual admin override only).
+- Not implemented (documented placeholders): per-message max_releases enforcement, sender-copy
+  envelope, manual-mode UI, disposable-domain blocklist and account-age limits, admin cost
+  coefficients, daily_stats rollup, ip_log writer, /api/internal/cleanup endpoint.
+- Placeholders requiring you: PQ API endpoints/payloads, payment provider (Mollie/Stripe),
+  client license text, real OAuth credentials, system SMTP credentials, DKIM/SPF/DMARC for
+  cryptomail.pqsign.nl, real ADMIN_EMAIL account, production KMS/Secret Manager setup.
+- No cloud resources were created; deploy/main.tf is an untested template.
 
 ## Known issues
 (none yet — first full server test run in progress)

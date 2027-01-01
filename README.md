@@ -7,7 +7,25 @@ link + number matching. The server never stores message content and cannot decry
 
 - Domain: `cryptomail.pqsign.nl`
 - Languages: EN (default), FR, DE, NL, ES
-- Status: **work in progress** — see [PROGRESS.md](PROGRESS.md) for phase status and open placeholders.
+- Status: **substantial implementation, not yet production-complete** — see
+  [PROGRESS.md](PROGRESS.md) for phase status and the honest list of remaining gaps, and
+  [docs/INVARIANT_REVIEW.md](docs/INVARIANT_REVIEW.md) for the security-invariant review.
+
+## What works (tested)
+- Accounts: registration, email verification, login, Argon2id+pepper, TOTP 2FA with recovery codes,
+  password reset, OAuth2 linking by verified email (credentials placeholder).
+- Plans/limits/usage counters enforced server-side; encrypted SMTP profiles with test mail.
+- Client envelope crypto v1 (WebCrypto) with round-trip/tamper/wrong-key tests; reproducible
+  message.html assembly with SHA-256.
+- Message API + SMTP relay (memory-only attachment), recipient access flow with one-time email
+  tokens, number matching, hybrid ML-KEM-768 + X25519 wrap of key part B, revoke/expiry deleting B.
+- PQ service: JDK-native ML-DSA-65 signing + well-known keys; HTTP PQ stub fails closed.
+- Statistics/usage page, admin area (TOTP-mandatory), abuse reports, PostgreSQL rate limits,
+  log-scrubbing and anti-enumeration tests.
+
+## Test status
+- Server: `cd server && mvn test` — 40 tests, all passing (Testcontainers PostgreSQL + GreenMail).
+- Client: `cd client && node --test` — 17 tests, all passing.
 - Full specification: [BRIEF.md](BRIEF.md). Decisions: [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Repository layout
