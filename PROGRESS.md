@@ -28,7 +28,12 @@ docs/DECISIONS.md first; resume at the first phase not marked done.
   - Tests: 16/16 server tests PASS (RegistrationLoginTest x4, PasswordResetTest, TotpTest x2,
     OAuthIdentityServiceTest x3, phase-0 tests). GreenMail captures mail; Testcontainers PostgreSQL.
   - Placeholder: real OAuth credentials (OAUTH_ENABLED=false without them).
-- [ ] Phase 2 — Plans, limits, usage counters, SMTP profiles (encrypted), test mail
+- [x] Phase 2 — Plans, limits, usage counters, SMTP profiles (encrypted), test mail — **done**
+  - Built: PlanService (DB-configurable plans/subscriptions/entitlements), UsageService (server-side
+    enforcement with row locking), PaymentProvider placeholder + manual admin override,
+    SmtpProfileService (AES-GCM encrypted passwords, never returned; strict 587/465 TLS validation;
+    test mail with safe error messages; V3 migration relaxes DB port checks for the dev-only hatch).
+  - Tests: 24/24 server tests PASS (PlanLimitsTest x4, SmtpProfileTest x4, all previous).
 - [ ] Phase 3 — Client crypto module + message.html assembly + round-trip tests (code C, attachments, tamper, wrong recipient)
 - [ ] Phase 4 — Server message API, relay via sender SMTP, recipient access flow (number matching, polling), revoke/expiry jobs
 - [ ] Phase 5 — PQ integration: PqKeyService (local + http stub), hybrid KEM wrapping, ML-DSA signatures, well-known keys, crypto-agility

@@ -48,6 +48,8 @@ app:
     # Outbound sender relay: 587 (STARTTLS) or 465 (implicit TLS) only.
     min-port: 587
     max-port: 465
+    # Test/dev only (decision D14). Never enable in production.
+    allow-plaintext-dev: ${SMTP_ALLOW_PLAINTEXT_DEV:false}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:}
   mail:
