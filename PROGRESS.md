@@ -19,7 +19,15 @@ docs/DECISIONS.md first; resume at the first phase not marked done.
   - Fixes along the way: spring-boot-flyway module required in Boot 4.2; spring-boot-webmvc-test
     module required for MockMvc; HSTS only on secure requests; mail health indicator disabled in tests.
   - Known issues: none.
-- [ ] Phase 1 — Accounts: registration, email verification, login, Google/Facebook, TOTP, password reset, Argon2id
+- [x] Phase 1 — Accounts: registration, email verification, login, Google/Facebook, TOTP, password reset, Argon2id — **done**
+  - Built: V2 email_tokens migration; Argon2id+pepper PasswordService; HMAC email storage (encrypted at rest);
+    registration + verification (GET does not consume token, POST does); form login with verified-email and
+    active-account checks; TOTP enable/verify/disable with single-use recovery codes (HMAC hashes only);
+    TOTP enforcement filter (redirect alone was not enough); password reset; OAuth2 Google/Facebook
+    (verified-email-only linking, conditional on real credentials); Thymeleaf pages EN/FR/DE/NL/ES.
+  - Tests: 16/16 server tests PASS (RegistrationLoginTest x4, PasswordResetTest, TotpTest x2,
+    OAuthIdentityServiceTest x3, phase-0 tests). GreenMail captures mail; Testcontainers PostgreSQL.
+  - Placeholder: real OAuth credentials (OAUTH_ENABLED=false without them).
 - [ ] Phase 2 — Plans, limits, usage counters, SMTP profiles (encrypted), test mail
 - [ ] Phase 3 — Client crypto module + message.html assembly + round-trip tests (code C, attachments, tamper, wrong recipient)
 - [ ] Phase 4 — Server message API, relay via sender SMTP, recipient access flow (number matching, polling), revoke/expiry jobs

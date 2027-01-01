@@ -1,0 +1,8 @@
+body { font-family: system-ui, sans-serif; max-width: 32rem; margin: 2rem auto; padding: 0 1rem; color: #1a1a1a; }
+label, input, button { display: block; margin: .5rem 0; width: 100%; box-sizing: border-box; }
+input { padding: .5rem; }
+button { padding: .6rem; cursor: pointer; }
+.error { color: #a00; }
+.notice { padding: .5rem; border: 1px solid #bbb; }
+code { word-break: break-all; }
+nav a { margin-right: 1rem; }
