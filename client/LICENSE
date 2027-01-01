@@ -1,0 +1,7 @@
+Cryptomail client library — LICENSE PLACEHOLDER (phase 0)
+
+License TBD — source-available, not open source.
+Recipients must be permitted to execute this code inside message.html files
+opened in their own browsers. No third-party scripts, fonts, analytics or
+trackers are included. Final license text is an open placeholder tracked in
+/PROGRESS.md (section 15 of the brief).

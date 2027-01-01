@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://cryptomail.pqsign.nl; form-action 'none'; base-uri 'none'; frame-ancestors 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Cryptomail — encrypted message</title>
+  <!--
+    Cryptomail message.html (envelope format v1).
+    This self-contained file is the ONLY page allowed inline script (brief section 2.8).
+    It is opened from local storage; all decryption happens in this browser.
+    TODO phase 3: inline the crypto modules, ciphertext bundle, A, KDF params,
+    signing key id and PQ signature. Unknown versions must be refused clearly.
+  -->
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+    label, input, button { display: block; margin: .5rem 0; }
+    .status { padding: .5rem; border: 1px solid #ccc; }
+  </style>
+</head>
+<body>
+  <h1 data-i18n="decrypt.title">Encrypted message</h1>
+  <p data-i18n="decrypt.instructions"></p>
+  <div id="status" class="status" data-i18n="decrypt.enterEmail"></div>
+  <!-- TODO phase 3: access request + number matching + decrypt UI -->
+  <script>
+    // INJECT_I18N
+    // INJECT_CLIENT_JS
+  </script>
+</body>
+</html>

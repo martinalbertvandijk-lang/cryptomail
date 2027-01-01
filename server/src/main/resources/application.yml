@@ -1,0 +1,71 @@
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+
+spring:
+  application:
+    name: cryptomail
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/cryptomail}
+    username: ${DATABASE_USER:cryptomail}
+    password: ${DATABASE_PASSWORD:}
+  flyway:
+    enabled: true
+  messages:
+    basename: messages
+    encoding: UTF-8
+    fallback-to-system-locale: false
+  mail:
+    # System mail (verification, login, abuse reports). All via environment.
+    host: ${SYSTEM_SMTP_HOST:localhost}
+    port: ${SYSTEM_SMTP_PORT:1025}
+    username: ${SYSTEM_SMTP_USERNAME:}
+    password: ${SYSTEM_SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${SYSTEM_SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${SYSTEM_SMTP_STARTTLS:false}
+  threads:
+    virtual:
+      enabled: true
+
+app:
+  base-url: ${BASE_URL:http://localhost:8080}
+  security:
+    # Server-side peppers. Never hardcode, never log, never expose.
+    hmac-pepper: ${HMAC_PEPPER:}
+    password-pepper: ${PASSWORD_PEPPER:}
+  crypto:
+    # Local development only: base64 DEK for envelope encryption.
+    # Production wraps a random DEK with Cloud KMS (see docs/RUNBOOK.md).
+    envelope-dek-base64: ${ENVELOPE_DEK_BASE64:}
+    kms-key-id: ${KMS_KEY_ID:}
+  pq:
+    implementation: ${PQ_IMPLEMENTATION:local} # local | http
+    api-base-url: ${PQ_API_BASE_URL:}
+    api-key: ${PQ_API_KEY:}
+    api-key-header: ${PQ_API_KEY_HEADER:X-API-Key}
+  smtp:
+    # Outbound sender relay: 587 (STARTTLS) or 465 (implicit TLS) only.
+    min-port: 587
+    max-port: 465
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  info:
+    env:
+      enabled: false
+
+logging:
+  level:
+    root: INFO
+    nl.pqsign.cryptomail: INFO
+  # Structured JSON logging in production (logback layout set via env in phase 8).
