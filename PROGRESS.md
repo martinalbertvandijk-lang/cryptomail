@@ -44,8 +44,21 @@ docs/DECISIONS.md first; resume at the first phase not marked done.
   - Tests: client 17/17 PASS (round-trip, code C, attachments, tamper, wrong recipient, wrong B,
     wrong/missing code C, unknown version, normalization, i18n, reproducible assembly).
   - Decrypt UI wiring into the access flow continues in phases 4/5.
-- [ ] Phase 4 — Server message API, relay via sender SMTP, recipient access flow (number matching, polling), revoke/expiry jobs
-- [ ] Phase 5 — PQ integration: PqKeyService (local + http stub), hybrid KEM wrapping, ML-DSA signatures, well-known keys, crypto-agility
+- [x] Phase 4 — Server message API, relay via sender SMTP, recipient access flow (number matching, polling), revoke/expiry jobs — **done**
+  - Built: MessageService (HMAC-only recipients, encrypted B, plan limits, revoke/expiry delete B),
+    MessageApiController (create returns ML-DSA signature over bundle hash; relay; list; revoke),
+    MessageRelayService (message.html in memory only as MIME attachment; transient recipient address, D16),
+    AccessRequestService + public API (identical responses for enumeration safety, 15-min single-use
+    tokens, number matching with attempt limit, hybrid-KEM wrap of B for the polling tab),
+    confirmation pages (GET never consumes), CleanupService (expiry/ip_log/token purge + @Scheduled).
+- [x] Phase 5 — PQ integration: PqKeyService (local + http stub), hybrid KEM wrapping, ML-DSA signatures, well-known keys, crypto-agility — **done**
+  - Built: PqKeyService contract; LocalPqKeyService on JDK 25 native ML-DSA-65 + ML-KEM-768 + X25519
+    (service signing key, hybrid wrap with HKDF + AES-GCM); HttpPqKeyService documented stub with
+    request/response model and TODOs — fails closed; /.well-known/cryptomail-keys.json with key ids
+    and SHA-256 fingerprints; algorithm/key ids in envelopes for crypto-agility.
+  - Tests: 32/32 server tests PASS — incl. full access flow with recipient-tab hybrid unwrap recovering
+    B, anti-enumeration response equality, relay attachment bytes, revoke/expiry B deletion,
+    sign/verify, well-known keys, fail-closed HTTP PQ stub.
 - [ ] Phase 6 — Statistics pages and admin area, abuse reports
 - [ ] Phase 7 — Hardening: rate limits in PostgreSQL, enumeration tests, log-scrubbing test, CSP review, threat-model document
 - [ ] Phase 8 — Google Cloud deployment files + runbook (no real cloud calls)

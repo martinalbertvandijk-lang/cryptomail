@@ -37,6 +37,14 @@ public class SystemMailService {
                 + "\n\nThis link is valid for 1 hour. If you did not request this, ignore this email.");
     }
 
+    /** Recipient login mail for the access flow (brief section 5). Plaintext address is transient. */
+    public void sendAccessEmail(String to, String rawToken, String senderName, Locale locale) {
+        send(to, "mail.accessSubject", locale,
+            (senderName != null && !senderName.isBlank() ? senderName : "A Cryptomail sender")
+                + " sent you an encrypted message.\n\n" + baseUrl + "/access/confirm?token=" + rawToken
+                + "\n\nIf you did not request this, ignore this email.");
+    }
+
     private void send(String to, String subjectKey, Locale locale, String text) {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom(from);

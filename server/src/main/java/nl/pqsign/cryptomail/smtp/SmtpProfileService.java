@@ -24,6 +24,9 @@ public class SmtpProfileService {
     public record SmtpProfileView(UUID id, String host, int port, String securityMode, String username,
             String fromAddress, boolean hasPassword) {}
 
+    /** Live SMTP sender + from-address, built in memory only (password decrypted transiently). */
+    public record SmtpAccount(JavaMailSenderImpl sender, String fromAddress) {}
+
     private final JdbcTemplate jdbc;
     private final EnvelopeEncryptionService crypto;
     private final UsageService usage;
@@ -91,8 +94,8 @@ public class SmtpProfileService {
                 rs.getBytes("password_enc") != null), id).stream().findFirst().orElseThrow();
     }
 
-    /** Sends a test email through the stored profile. TLS and certificate validation stay mandatory. */
-    public void sendTestEmail(UUID userId, UUID profileId, String to) {
+    /** Builds a live sender for a stored profile; the password exists only in this in-memory object. */
+    public SmtpAccount accountFor(UUID userId, UUID profileId) {
         var row = jdbc.queryForMap("SELECT * FROM smtp_profiles WHERE id = ? AND user_id = ?", profileId, userId);
         JavaMailSenderImpl sender = new JavaMailSenderImpl();
         sender.setHost((String) row.get("host"));
@@ -111,17 +114,22 @@ public class SmtpProfileService {
         props.setProperty("mail.smtp.connectiontimeout", "10000");
         props.setProperty("mail.smtp.timeout", "10000");
         props.setProperty("mail.smtp.writetimeout", "10000");
+        return new SmtpAccount(sender, (String) row.get("from_address"));
+    }
 
+    /** Sends a test email through the stored profile. TLS and certificate validation stay mandatory. */
+    public void sendTestEmail(UUID userId, UUID profileId, String to) {
+        SmtpAccount account = accountFor(userId, profileId);
         SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom((String) row.get("from_address"));
+        message.setFrom(account.fromAddress());
         message.setTo(to);
         message.setSubject("Cryptomail SMTP test");
         message.setText("This is a test email sent through your Cryptomail SMTP profile.");
         try {
-            sender.send(message);
+            account.sender().send(message);
         } catch (MailException e) {
             usage.recordSmtpFailure(userId);
-            // Safe message: no host credentials, no password, no stack trace details.
+            // Safe message: no credentials, no stack trace details.
             throw new SmtpException("Could not deliver the test email via the configured SMTP server "
                 + "(connection or authentication failed)", e);
         }

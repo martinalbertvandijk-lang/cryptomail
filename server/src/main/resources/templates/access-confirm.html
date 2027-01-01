@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><title>Cryptomail — confirm access</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body><main>
+  <h1>Cryptomail — confirm access</h1>
+  <p><span th:text="${senderName}"></span> sent you an encrypted message
+     <span th:if="${sentAt != null}">on <span th:text="${sentAt}"></span></span>.</p>
+  <p class="error" th:if="${error}" th:text="${error}"></p>
+  <p>Enter the match code shown in the original tab to confirm. If you did not request this, ignore this email.</p>
+  <form th:action="@{/access/confirm}" method="post">
+    <input type="hidden" name="token" th:value="${token}">
+    <label for="matchCode">Match code</label>
+    <input id="matchCode" name="matchCode" required autocomplete="off">
+    <button type="submit">Confirm</button>
+  </form>
+  <p><a th:href="@{/access/report(messageId=${param.messageId})}" th:text="#{common.reportAbuse}">Report abuse</a></p>
+</main></body>
+</html>

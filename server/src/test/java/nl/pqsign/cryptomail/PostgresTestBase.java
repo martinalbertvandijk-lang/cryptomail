@@ -48,6 +48,7 @@ public abstract class PostgresTestBase {
             () -> java.util.Base64.getEncoder().encodeToString(new byte[32]));
         registry.add("app.base-url", () -> "http://localhost:8080");
         registry.add("management.health.mail.enabled", () -> "false");
+        registry.add("app.smtp.allow-plaintext-dev", () -> "true"); // test-only hatch (decision D14)
     }
 
     /** Most recent email sent to the given recipient, or null. */
